@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Student Portal</title>
+    <style>
+        /* Shared styles for login/signup pages */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .auth-container {
+            background-color: #ffffff;
+            padding: 2.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+        .auth-header {
+            text-align: center;
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: #4a5568;
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            box-sizing: border-box; /* Important */
+        }
+        .form-errors {
+            color: #c53030;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+            list-style: none;
+            padding: 0;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 0.85rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: #3182ce;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .btn-submit:hover {
+            background-color: #2b6cb0;
+        }
+        .auth-switch-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #4a5568;
+        }
+        .auth-switch-link a {
+            color: #3182ce;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-switch-link a:hover {
+            text-decoration: underline;
+        }
+        /* Message Styling */
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+        .messages li {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        .messages .success {
+            background-color: #c6f6d5;
+            color: #22543d;
+        }
+        .messages .info {
+            background-color: #bee3f8;
+            color: #2a4365;
+        }
+        .messages .error {
+            background-color: #fed7d7;
+            color: #742a2a;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <h1 class="auth-header">Student Login</h1>
+
+        <!-- Django's message framework -->
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <!-- Non-field errors (e.g., "Invalid password") -->
+        {% if form.non_field_errors %}
+            <ul class="messages">
+                {% for error in form.non_field_errors %}
+                    <li class="error">{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'core:login' %}" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Registration No.</label>
+                {{ form.username }}
+                <div class="form-errors">{{ form.username.errors }}</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                <div class="form-errors">{{ form.password.errors }}</div>
+            </div>
+
+            <button type="submit" class="btn-submit">Log In</button>
+        </form>
+
+        <p class="auth-switch-link">
+            Don't have an account? 
+            <a href="{% url 'core:signup' %}">Sign Up</a>
+        </p>
+    </div>
+</body>
+</html>
+

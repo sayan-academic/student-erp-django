@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <style>
+        /* Plain CSS for the profile page - No Tailwind */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .profile-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-header {
+            display: flex; /* Use flexbox to align h1 and button */
+            justify-content: space-between; /* Pushes items to ends */
+            align-items: center; /* Aligns them vertically */
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .profile-header h1 {
+            color: #2c5282;
+            margin: 0; /* Remove default margin */
+            font-size: 2rem;
+        }
+
+        /* Table Styling (View Mode) */
+        .profile-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-table th,
+        .profile-table td {
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        .profile-table th {
+            background-color: #f7fafc;
+            font-weight: 600;
+            width: 30%;
+            color: #4a5568;
+        }
+        
+        .profile-table td {
+            color: #2d3748;
+        }
+
+        /* Form Styling (Create Mode) */
+        .form-container p {
+            font-size: 1.1rem;
+            color: #4a5568;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: #2d3748;
+        }
+        
+        /* This class is added by our forms.py */
+        .form-input {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            font-size: 1rem;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            box-sizing: border-box; /* Ensures padding doesn't break layout */
+        }
+        
+        .form-errors {
+            color: #c53030;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Button Styling */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            border: none;
+            white-space: nowrap;
+        }
+        
+        .btn-submit {
+            color: #ffffff;
+            background-color: #3182ce;
+        }
+        .btn-submit:hover {
+            background-color: #2b6cb0;
+        }
+        
+        .btn-logout {
+            color: #ffffff;
+            background-color: #e53e3e;
+        }
+        .btn-logout:hover {
+            background-color: #c53030;
+        }
+
+        /* Message Styling */
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+        .messages li {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+        .messages .success {
+            background-color: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+        .messages .error {
+            background-color: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fbb6b6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-container">
+
+        <!-- Django's message framework -->
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <!-- 
+          Check if the 'profile' object exists.
+          Your view.py will pass either the Student object or None.
+        -->
+        {% if profile %}
+            <!-- 
+              STATE A: PROFILE EXISTS (View Mode) 
+              Show the read-only table of details.
+            -->
+            
+            <div class="profile-header">
+                <h1>My Profile</h1>
+                <a href="{% url 'core:logout' %}" class="btn btn-logout">Log Out</a>
+            </div>
+            
+            <table class="profile-table">
+                <tr>
+                    <th>Registration No.</th>
+                    <!-- Access the user model *through* the profile -->
+                    <td>{{ profile.user.registration_no }}</td>
+                </tr>
+                <tr>
+                    <th>Full Name</th>
+                    <td>{{ profile.full_name }}</td>
+                </tr>
+                <tr>
+                    <th>Email</th>
+                    <td>{{ profile.email }}</td>
+                </tr>
+                <tr>
+                    <th>Phone</th>
+                    <td>{{ profile.phone }}</td>
+                </tr>
+                <tr>
+                    <th>Gender</th>
+                    <!-- Use .get_..._display to show 'MALE'/'FEMALE' -->
+                    <td>{{ profile.get_gender_display }}</td>
+                </tr>
+                <tr>
+                    <th>Date of Birth</th>
+                    <td>{{ profile.dob|date:"F d, Y" }}</td> <!-- Format date nicely -->
+                </tr>
+                <tr>
+                    <th>Semester</th>
+                    <td>{{ profile.get_semester_display }}</td>
+                </tr>
+                <tr>
+                    <th>Group</th>
+                    <td>{{ profile.get_group_display }}</td>
+                </tr>
+                <tr>
+                    <th>Course</th>
+                    <td>{{ profile.get_course_display }}</td>
+                </tr>
+            </table>
+            <a href="{% url 'core:homepage' %}" style="text-decoration: none; color: #3182ce; font-weight: 500;">← Back to Dashboard</a>
+            
+        {% else %}
+            <!-- 
+              STATE B: PROFILE DOES NOT EXIST (Create Mode) 
+              Show the one-time form.
+            -->
+
+            <div class="profile-header">
+                <h1>Create Your Profile</h1>
+                <a href="{% url 'core:logout' %}" class="btn btn-logout">Log Out</a>
+            </div>
+            
+            <div class="form-container">
+                <p>
+                    Welcome! Please fill out your student details below.
+                    <strong>This information can only be entered once.</strong>
+                </p>
+
+                <form method="POST" action="{% url 'core:profile' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Render form fields manually for styling -->
+                    
+                    <div class="form-group">
+                        <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                        {{ form.full_name }}
+                        <div class="form-errors">{{ form.full_name.errors }}</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.email.id_for_label }}">Email</label>
+                        {{ form.email }}
+                        <div class="form-errors">{{ form.email.errors }}</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.phone.id_for_label }}">Phone</label>
+                        {{ form.phone }}
+                        <div class="form-errors">{{ form.phone.errors }}</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.gender.id_for_label }}">Gender</label>
+                        {{ form.gender }}
+                        <div class="form-errors">{{ form.gender.errors }}</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.dob.id_for_label }}">Date of Birth</label>
+                        {{ form.dob }}
+                        <div class="form-errors">{{ form.dob.errors }}</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.semester.id_for_label }}">Semester</label>
+                        {{ form.semester }}
+                        <div class="form-errors">{{ form.semester.errors }}</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.group.id_for_label }}">Group</label>
+                        {{ form.group }}
+                        <div class="form-errors">{{ form.group.errors }}</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.course.id_for_label }}">Course</label>
+                        {{ form.course }}
+                        <div class="form-errors">{{ form.course.errors }}</div>
+                    </div>
+
+                    <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e2e8f0;">
+                    
+                    <button type="submit" class="btn btn-submit">Save Profile</button>
+                </form>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
